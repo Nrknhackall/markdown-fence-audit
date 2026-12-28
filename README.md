@@ -7,7 +7,7 @@ py .\markdown_fence_audit.py README.md
 py .\markdown_fence_audit.py docs\guide.md --format json
 ```
 
-The scanner follows the line-level fence rules from [CommonMark §4.5](https://spec.commonmark.org/current/#fenced-code-blocks). It focuses on document-level fences and does not parse block quote/list containers or implement a full Markdown renderer. Exit codes: `0` all recognized fences close, `1` unclosed fence, `2` file read/encoding error. Requires Python 3.10+.
+The scanner follows the line-level fence rules from [CommonMark §4.5](https://spec.commonmark.org/current/#fenced-code-blocks) and treats only CR, LF, and CRLF as line endings. Other Unicode separators remain part of the line. It focuses on document-level fences and does not parse block quote/list containers or implement a full Markdown renderer. Exit codes: `0` all recognized fences close, `1` unclosed fence, `2` file read/encoding error. Requires Python 3.10+.
 
 Test with:
 

@@ -6,9 +6,18 @@ from typing import Any
 _OPEN=re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
 _CLOSE=re.compile(r"^( {0,3})(`+|~+)[ \t]*$")
 
+def _markdown_lines(text:str)->list[str]:
+    """Split only on Markdown line endings (CR, LF, or CRLF)."""
+    if not text:
+        return []
+    lines=re.split(r"\r\n|\r|\n",text)
+    if text.endswith(("\r","\n")):
+        lines.pop()  # A final line ending terminates the last line; it adds no line.
+    return lines
+
 def audit(path:str|Path)->dict[str,Any]:
     p=Path(path); text=p.read_text(encoding="utf-8-sig")
-    lines=text.splitlines(); blocks=[]; issues=[]; open_block=None; languages=collections.Counter()
+    lines=_markdown_lines(text); blocks=[]; issues=[]; open_block=None; languages=collections.Counter()
     for number,line in enumerate(lines,1):
         if open_block is None:
             match=_OPEN.match(line)

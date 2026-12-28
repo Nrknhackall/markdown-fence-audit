@@ -10,6 +10,16 @@ class FenceTests(unittest.TestCase):
  def test_backtick_and_tilde_blocks(self):
   self.put("```python\nprint(1)\n```\n~~~mermaid\nflowchart LR\n~~~\n"); r=audit(self.path)
   self.assertTrue(r["ok"]); self.assertEqual(r["closed_blocks"],2); self.assertEqual(r["languages"],{"mermaid":1,"python":1})
+ def test_only_cr_lf_and_crlf_are_line_endings(self):
+  for separator in ("\u0085", "\u2028", "\u2029", "\v", "\f"):
+   with self.subTest(separator=hex(ord(separator))):
+    self.put("```\nbody"+separator+"```\n"); r=audit(self.path)
+    self.assertFalse(r["ok"])
+    self.assertEqual((r["lines"],r["issues"][0]["line"]),(2,1))
+  for ending in ("\r", "\n", "\r\n"):
+   with self.subTest(ending=repr(ending)):
+    self.put("```"+ending+"body"+ending+"```"+ending)
+    self.assertTrue(audit(self.path)["ok"])
  def test_closer_must_match_type_and_length(self):
   self.put("````js\n```\n~~~~\n``````\n"); r=audit(self.path); self.assertTrue(r["ok"]); self.assertEqual(r["blocks"][0]["closing_line"],4); self.assertEqual(r["blocks"][0]["content_lines"],2)
  def test_unclosed_fence_reports_open_line_only(self):
